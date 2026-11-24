@@ -1,0 +1,9 @@
+# secrets
+.env
+
+# dependencies
+node_modules/
+
+# your runs (logs, archives, the notebook's store); the published run is in ../results
+results/*
+!results/.gitkeep

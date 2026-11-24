@@ -73,18 +73,27 @@ Stage 2 is a **human algorithmic contribution**, not a contribution of the memor
 
 The margins over AlphaEvolve and Friedman 2012 are already present in the memory loop's best result and therefore survive without either post-processing stage. **The margin over FICO Xpress does not.** Reaching the published value requires both model-free stages, including the human-authored LP contribution.
 
-## What is not here
+## The loop
 
-**The memory loop itself.** `src/evolve.mjs` is an internal [Dropstone](https://dropstone.io) research system and is not released. It is not shipped, available to customers, or integrated into a production model. If it reaches production, it will operate within Dropstone and will first have to pass the misuse, memory-integrity, and tenant-isolation evaluations described in §7.2 of the write-up.
+**The memory loop is released in [`loop/`](loop/).** It is the research harness as it ran: `evolve.mjs`, the notebook (`lesson-store.mjs`), the verifier (`problems.mjs`, the same file as `src/problems.mjs`), and the sandboxed scorer. It runs on your own machine with your own [Dropstone](https://dropstone.io) API key or CLI. It is not a Dropstone product feature, and it does not run inside Dropstone's service.
 
-What is published here is the loop's complete output record: all 91 attempts, including the model's analysis, verified score, failure reason, and timestamp. Both post-processing stages are also included in full because they contain no model calls.
+```sh
+cd loop
+npm install
+cp .env.example .env   # add your DROPSTONE_API_KEY
+npm run mock           # offline smoke test
+npm run evolve         # n = 26 on Dropstone Fast
+```
 
-**You can audit the loop's recorded behavior and independently verify the numerical claims derived from its outputs. You cannot rerun the loop itself.**
+Adding your own problem takes a short description and a `verify()` function. See [`loop/README.md`](loop/README.md).
+
+A rerun is a new search, not a replay: it will not necessarily find the same structure. The published record of this run, all 91 attempts with the model's analysis, verified score, failure reason and timestamp, stays in `results/`, and both post-processing stages are in `scripts/` and `pack26-discovery/` because they contain no model calls.
 
 ## Layout
 
 | Path                                           | Contents                                                                       |
 | ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| `loop/`                                        | The memory loop itself: run it, or point it at your own problem                |
 | `pack26-discovery/gen3b-best.json`             | Final configuration: 26 `(x, y, r)` triples                                    |
 | `pack26-discovery/alphaevolve-n26.json`        | AlphaEvolve's construction, extracted and re-verified                          |
 | `pack26-discovery/packomania26.json`           | Packomania record coordinates                                                  |
@@ -108,7 +117,7 @@ Several experiments remain outstanding and are important for interpreting the ce
 
 * **Comparison against AlphaEvolve.** AlphaEvolve's coordinates are included in `pack26-discovery/alphaevolve-n26.json`, allowing the structural comparison to be reproduced directly.
 
-These experiments are described in §9.3 of the write-up. The matched-budget restart experiment requires neither additional model calls nor access to our internal system.
+These experiments are described in §9.3 of the write-up. The matched-budget restart experiment requires no model calls. The shuffled-memory control can now be run with [`loop/`](loop/).
 
 ## Scope
 

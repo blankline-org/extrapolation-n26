@@ -1,0 +1,23 @@
+{
+  "name": "extrapolation-loop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The external memory loop behind the n = 26 circle packing: a frozen Dropstone model, a notebook of distilled lessons, and an exact verifier.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "evolve": "node --env-file=.env src/evolve.mjs --provider=api --solver=dropstone-fast --distiller=dropstone-fast --thinking=off --store=pgvector --refine=3 --evals=20",
+    "evolve:pro": "npm run evolve -- --solver=dropstone-pro --distiller=dropstone-pro",
+    "evolve:heavy": "npm run evolve -- --solver=dropstone-heavy --distiller=dropstone-heavy --suffix=heavy",
+    "evolve:cli": "node src/evolve.mjs --provider=real --solver=dropstone-fast --distiller=dropstone-fast --store=pgvector --refine=3 --evals=20",
+    "mock": "node src/evolve.mjs --provider=mock --store=lexical --evals=2",
+    "check": "node scripts/verify-scorer.mjs",
+    "report": "node scripts/analyse-run.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.2.17"
+  }
+}
