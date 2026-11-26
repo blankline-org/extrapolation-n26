@@ -4,6 +4,10 @@
 the published record: not retrieved, not interpolated, not reachable by local descent. The reasoning trace and
 all 91 attempts are published.*
 
+**Update, 26 Nov 2026.** The memory loop is now public in [`loop/`](../loop/), and the matched-budget restart
+control named in §9.3 has been run ([`control/`](../control/)): 0 of 91 memory-free restarts recovered the
+structure. §1, §7.2, §8, §9.3, §11 and §12 are updated to match.
+
 <!--
 meta description (159 chars):
 A frozen LLM with external memory found a 26-circle packing provably distinct from the record — verified at
@@ -51,7 +55,7 @@ model's trace, which is corroborating evidence and not proof; we treat it as the
 so wherever it appears.
 
 **What would falsify this.** A memory-free random-restart run at matched inner budget that lands in the same
-contact graph. We have not run this at the scale it deserves (§9.3). If it recovers our structure at any
+contact graph. We ran it once after publication (§9.3, 21 Nov 2026): 0 of 91 memory-free restarts landed in our contact graph. If it recovers our structure at any
 meaningful rate, condition 3 fails and the result reduces to a demonstration that circle packing is
 multimodal, which is already known.
 
@@ -312,8 +316,9 @@ decisive ablation. **The strategy was retrieved; the configuration was not.** Th
 
 ### 7.2 Scope and safety position
 
-This is an internal [Dropstone](https://dropstone.io) research system. It is not shipped, not available to
-customers, and not integrated into any production model. If it does reach production it will do so inside
+This is a [Dropstone](https://dropstone.io) research harness. Its source has been public in [`loop/`](../loop/)
+since 24 Nov 2026 so the result can be reproduced, but it is not a Dropstone product feature and is not
+integrated into any production model. If it does reach production it will do so inside
 Dropstone, and the gate it has to pass first is stated below. It is a **bounded, memory-level recursive
 loop**: it improves its future performance by writing to an external store that shapes its next inputs. It
 does not modify its own weights, its own code, the consolidation step, the retrieval function, or the
@@ -337,15 +342,15 @@ negative results, before shipping.
 The repository is public and a reader will reconstruct this quickly, so we state it directly. **Three
 components produced the published number, and only the first contains a model.**
 
-**Phase 1 — the memory loop (`src/evolve.mjs`, not published — see §7.2).** The loop wrote the search programs
+**Phase 1 — the memory loop (`loop/src/evolve.mjs`, released 24 Nov 2026; see §12).** The loop wrote the search programs
 across 91 attempts. Its best archived score is **2.635907462261**. This exceeds AlphaEvolve by 4.47e-5 and
 Friedman 2012 by 1.91e-3. It does not exceed FICO Xpress, falling short by 8.05e-6.
 
-The loop itself is an internal research system and its source is not in the public repository. Its *outputs*
-are: all 91 attempts, with the model's own analysis, the verified score, the failure reason and a timestamp
-for each, are published in `results/archive-circle-packing-26.heavy.json`, and the full reasoning trace of
-the decisive attempt is published in full. **A reader can therefore audit what the loop did, but cannot re-run
-it.** We state the consequence of that in §12.
+Since 24 Nov 2026 the loop's source is public in [`loop/`](../loop/). The *outputs* of this run are published
+too: all 91 attempts, with the model's own analysis, the verified score, the failure reason and a timestamp
+for each, are in `results/archive-circle-packing-26.heavy.json`, and the full reasoning trace of the decisive
+attempt is published in full. **A reader can audit what the loop did and run the loop again.** A new run
+samples the model afresh, so it tests the method rather than replaying these 91 attempts (§12).
 
 **Phase 2 — LP radii and structural relocation (`scripts/relocate.mjs`).** With circle centres held fixed,
 maximizing the sum of radii is a linear program. This step solves that LP and applies structural relocation,
@@ -426,7 +431,12 @@ budget — `pack26-discovery/structural-search.mjs` accepts `--seed` and `--seco
 the loop:
 
 1. **Matched-budget memory-free restarts.** N restarts at identical inner budget; report how many reach
-   2.63586276 and how many land in degree sequence `22222333334444444444555556`. **Not yet run.**
+   2.63586276 and how many land in degree sequence `22222333334444444444555556`. **Run on 21 Nov 2026**
+   ([`control/`](../control/)): 91 restarts of `structural-search.mjs` with everything from the memory loop
+   removed (no model, no notebook, no incumbent), 600 s each on 24 CPU threads. 0 of 91 reached 2.63586276
+   (best 2.635828761); 0 of 91 landed in our degree sequence or our contact graph; 0 of 91 landed in the record
+   family's; 3 of 91 landed on AlphaEvolve's degree sequence; 60 distinct degree sequences in all. This tests
+   one search method at one budget, not every possible search.
 2. **A shuffled-memory arm.** Records retrieved for a different problem. If this helps equally, the effect is
    prompt bulk rather than memory content. **Not yet run.**
 3. **Full stated-intent fidelity.** §5.1 measures self-report accuracy on failure counts. The stronger version
@@ -505,7 +515,8 @@ in the category reports internal metrics, which is the standard criticism of it.
 - **Failures do not monotonically decrease across the run** (§5.2).
 - **The zero-shot baseline is five single-shot runs**, three invalid (§9.2).
 - **The convention control is near-0% by construction** (§9.1).
-- **The decisive ablation has not been run** (§9.3), and it requires no budget.
+- **The decisive ablation has been run once** (§9.3): 0 of 91 memory-free restarts recovered the structure,
+  for one search method at one budget. Wider versions (other methods, more restarts) are still open.
 - **n = 1.** One problem, one run. This is an existence result.
 
 ---
@@ -520,12 +531,12 @@ non-isomorphism of the contact graphs; the radii comparison against the record f
 including the self-report cross-check; and the full provenance chain in §8, since phases 2 and 3 are published
 and contain no model.
 
-**Not reproducible from the published artifacts:** the memory loop itself. `src/evolve.mjs` is an internal
-system and is not released (§7.2), so the discovery cannot be re-run end to end by a third party. What is
-published is its complete output record rather than its source. **A reader can audit what the loop did and
-check everything downstream of it; a reader cannot independently rediscover the result by running our loop.**
-This is a real limit on the claim in §1, and the matched-budget restart ablation in §9.3 — which requires no
-model and no access to our system — is the check that does not depend on trusting us.
+**Re-runnable since 24 Nov 2026:** the memory loop itself, in [`loop/`](../loop/) (`loop/src/evolve.mjs`).
+A new run samples the model afresh, so it tests whether the method finds structures like this one; it does not
+replay these exact 91 attempts, whose complete output record is published separately. **A reader can audit
+what the loop did, check everything downstream of it, and run the loop again.** The matched-budget restart
+ablation in §9.3, which requires no model and no access to our system, is the check that does not depend on
+trusting us. It has been run once ([`control/`](../control/)): 0 of 91.
 
 | artifact | contents |
 |---|---|
@@ -537,6 +548,8 @@ model and no access to our system — is the check that does not depend on trust
 | `results/archive-circle-packing-26.heavy.json` | 91 attempts with analysis, scores, failure reasons, timestamps |
 | `pack26-discovery/` | every generation from seed to gen3b, with parents and scores |
 | `results/report-convention.md`, `report-independent.md` | the memory-on/off controls, including the null result |
+| `loop/` | the memory loop: `evolve.mjs`, the notebook (`lesson-store.mjs`), the verifier and the sandboxed scorer (released 24 Nov 2026) |
+| `control/` | the §9.3 matched-budget restart control: code, Colab notebook, and the result of all 91 restarts |
 
 To reproduce the structural claim, compute contact graphs at 1e-7 and compare degree sequences against
 `packomania26.json` and `hyra-n26.json`. Ours is `22222333334444444444555556`; the record family's is

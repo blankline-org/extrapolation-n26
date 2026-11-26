@@ -89,6 +89,13 @@ Adding your own problem takes a short description and a `verify()` function. See
 
 A rerun is a new search, not a replay: it will not necessarily find the same structure. The published record of this run, all 91 attempts with the model's analysis, verified score, failure reason and timestamp, stays in `results/`, and both post-processing stages are in `scripts/` and `pack26-discovery/` because they contain no model calls.
 
+## The control
+
+**The matched-budget restart test from the write-up's §9.3 has been run, in [`control/`](control/).** Plain search
+with no model, no notebook and no incumbent got the loop's own budget (91 tries × 600 s). **0 of 91 found our
+structure**, and 0 of 91 reached AlphaEvolve's score; they found 60 other structures. It tests one search method at
+one budget. The code, a Colab notebook and all 91 results are there, so anyone can run it again.
+
 ## Layout
 
 | Path                                           | Contents                                                                       |
